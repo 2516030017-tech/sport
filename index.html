@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X-SPORT SHOP - C?a Hàng Th? Thao Cao C?p</title>
+    
+    <!-- Nhúng phông ch? Be Vietnam Pro t? Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Áp d?ng phông ch? m?i toàn trang web */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Be Vietnam Pro', sans-serif; }
+        body { background-color: #f8f9fa; color: #2d3436; line-height: 1.6; }
+        
+        header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; text-align: center; padding: 3rem 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        header h1 { font-size: 2.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+        header p { margin-top: 8px; font-weight: 300; color: #dff9fb; opacity: 0.9; }
+
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .section-title { text-align: center; margin-bottom: 40px; font-size: 2rem; font-weight: 700; color: #1e3c72; }
+        .section-title::after { content: ''; display: block; width: 50px; height: 4px; background: #e74c3c; margin: 12px auto 0; border-radius: 2px; }
+
+        /* Lu?i s?n ph?m */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; justify-content: center; }
+        
+        .product-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; flex-direction: column; border: 1px solid #edf2f7; }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(30,60,114,0.15); }
+        
+        .product-img-wrapper { width: 100%; height: 260px; overflow: hidden; background: #f1f2f6; }
+        .product-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+        .product-card:hover img { transform: scale(1.06); }
+        
+        .product-info { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .product-title { font-size: 1.25rem; margin-bottom: 10px; color: #2d3436; font-weight: 600; }
+        .product-price { color: #d63031; font-weight: 700; font-size: 1.4rem; margin-bottom: 20px; }
+        
+        .btn-buy { background: #27ae60; color: white; border: none; padding: 14px; font-size: 1rem; font-weight: 600; cursor: pointer; border-radius: 8px; width: 100%; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.5px; }
+        .btn-buy:hover { background: #219150; }
+
+        /* Popup Form Ð?t Hàng (Modal) */
+        .order-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 999; backdrop-filter: blur(5px); }
+        .modal-content { background: white; padding: 30px; border-radius: 16px; width: 500px; max-width: 95%; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.25); animation: zoomIn 0.25s ease; }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: #b2bec3; }
+        .close-btn:hover { color: #2d3436; }
+        .modal-content h3 { margin-bottom: 20px; color: #1e3c72; font-size: 1.5rem; text-align: center; font-weight: 700; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; color: #4a5568; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; transition: border-color 0.2s; }
+        .form-group input:focus { border-color: #2a5298; outline: none; }
+        
+        .btn-submit { background: #2a5298; color: white; border: none; padding: 14px; width: 100%; font-size: 1rem; font-weight: 600; cursor: pointer; border-radius: 8px; text-transform: uppercase; transition: background 0.2s; margin-top: 10px; }
+        .btn-submit:hover { background: #1e3c72; }
+
+        /* Khu v?c QR Code Thanh Toán */
+        .qr-section { display: none; text-align: center; margin-top: 20px; padding-top: 20px; border-top: 2px dashed #e2e8f0; background: #f8fafc; border-radius: 8px; padding: 15px; }
+        .qr-section p { font-size: 0.9rem; margin-bottom: 10px; color: #4a5568; }
+        .qr-code-img { max-width: 200px; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px; }
+
+        /* Google Form Section */
+        .google-form-box { margin-top: 60px; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); border: 1px solid #edf2f7; text-align: center; }
+        .google-form-box iframe { width: 100%; height: 800px; border: none; margin-top: 20px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>X-SPORT SHOP</h1>
+        <p>Giao di?n nâng c?p phong cách t?i gi?n, hi?n d?i</p>
+    </header>
+
+    <div class="container">
+        <h2 class="section-title">Danh M?c S?n Ph?m</h2>
+        
+        <div class="products-grid">
+            <!-- S?n ph?m 1 -->
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?q=80&w=600" alt="Giày dá bóng">
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-title">Giày Ðá Bóng Nike Phantom Pro TF</h3>
+                        <p class="product-price">1.450.000 d</p>
+                    </div>
+                    <button class="btn-buy" onclick="openOrderModal('Giày Nike Phantom Pro TF', 1450000)">Mua Ngay</button>
+                </div>
+            </div>
+
+            <!-- S?n ph?m 2 -->
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=600" alt="Qu? bóng dá">
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-title">Qu? Bóng Ðá Ð?ng L?c UHV 2.07</h3>
+                        <p class="product-price">420.000 d</p>
+                    </div>
+                    <button class="btn-buy" onclick="openOrderModal('Qu? Bóng Ð?ng L?c UHV 2.07', 420000)">Mua Ngay</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KHU V?C NHÚNG GOOGLE FORM (L?A CH?N THÊM) -->
+        <div class="google-form-box">
+            <h2 style="color: #1e3c72;">Ho?c Ð?t Hàng Nhanh Qua Google Form</h2>
+            <p style="color: #718096; font-size: 0.9rem;">N?u b?n không mu?n di?n popup, hãy di?n tr?c ti?p vào bi?u m?u Google du?i dây</p>
+            
+            <!-- THAY LINK LIÊN K?T GOOGLE FORM C?A B?N VÀO ÐÂY -->
+            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfD_K6v6L8xU_Z6x_XF_rP_H7v09vH5TzV9FvXG6oO0f4g3pA/viewform?embedded=true">Ðang t?i bi?u m?u...</iframe>
+        </div>
+    </div>
+
+    <!-- Popup Ð?t Hàng + QR Code -->
+    <div class="order-modal" id="orderModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeOrderModal()">&times;</span>
+            <h3>THÔNG TIN Ð?T HÀNG</h3>
+            
+            <form id="orderForm">
+                <div class="form-group">
+                    <label>S?n ph?m dã ch?n</label>
+                    <input type="text" id="productName" readonly style="background-color: #f8fafc; color: #64748b; font-weight: 600;">
+                </div>
+                <div class="form-group">
+                    <label>H? và tên</label>
+                    <input type="text" id="customerName" placeholder="Nh?p h? và tên nh?n hàng" required>
+                </div>
+                <div class="form-group">
+                    <label>S? di?n tho?i</label>
+                    <input type="tel" id="customerPhone" placeholder="Nh?p s? di?n tho?i" required>
+                </div>
+                <div class="form-group">
+                    <label>Ð?a ch? nh?n hàng</label>
+                    <input type="text" id="customerAddress" placeholder="S? nhà, tên du?ng, t?nh thành..." required>
+                </div>
+                
+                <button type="submit" class="btn-submit">Xác Nh?n Ð?t Ðon (Ship COD)</button>
+            </form>
+
+            <!-- Vùng hi?n th? QR Code d?ng sau khi b?m d?t hàng -->
+            <div class="qr-section" id="qrSection">
+                <p><strong>Ho?c Quét QR d? chuy?n kho?n thanh toán tru?c:</strong></p>
+                <img src="" id="qrCodeImg" class="qr-code-img" alt="QR Code Chuy?n Kho?n">
+                <p style="font-size: 0.8rem; color: #e74c3c; margin-top: 5px;">N?i dung CK: <span id="ckContent"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('orderModal');
+        const productNameInput = document.getElementById('productName');
+        const orderForm = document.getElementById('orderForm');
+        const qrSection = document.getElementById('qrSection');
+        const qrCodeImg = document.getElementById('qrCodeImg');
+        const ckContentSpan = document.getElementById('ckContent');
+
+        let currentPrice = 0;
+
+        function openOrderModal(name, price) {
+            modal.style.display = 'flex';
+            productNameInput.value = name;
+            currentPrice = price;
+            qrSection.style.display = 'none'; 
+        }
+
+        function closeOrderModal() {
+            modal.style.display = 'none';
+            orderForm.reset();
+        }
+
+        orderForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const phone = document.getElementById('customerPhone').value;
+            const rawContent = "CHUYEN KHOAN MUA " + productNameInput.value + " " + phone;
+            const cleanContent = rawContent.normalize("NFD").replace(/[`-?]/g, "").replace(/[^a-zA-Z0-9 ]/g, "");
+
+            // Thay d?i c?u hình ngân hàng t?i dây (Ví d?: MB, VCB, TCB...) và S? tài kho?n c?a b?n
+            const bankID = "MB"; 
+            const accountNo = "123456789"; 
+            const qrUrl = `https://img.vietqr.io/image/\${bankID}-\${accountNo}-compact.png?amount=\${currentPrice}&addInfo=\${encodeURIComponent(cleanContent)}`;
+
+            qrCodeImg.src = qrUrl;
+            ckContentSpan.innerText = cleanContent;
+            qrSection.style.display = 'block';
+
+            // --- ÐO?N Ð? CHÈN ÐU?NG LINK GOOGLE APPS SCRIPT C?A B?N (CÂU H?I TRU?C) ---
+            /*
+            const googleScriptUrl = "ÐO?N_URL_WEB_APP_C?A_B?N";
+            const orderData = {
+                product_name: productNameInput.value,
+                customer_name: document.getElementById('customerName').value,
+                customer_phone: phone,
+                customer_address: document.getElementById('customerAddress').value
+            };
+            fetch(googleScriptUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(orderData)
+            });
+            */
+
+            alert('?? Ðon hàng dã ghi nh?n thành công! B?n có th? quét mã QR bên du?i d? thanh toán ngay.');
+        });
+
+        window.onclick = function(event) {
+            if (event.target == modal) { closeOrderModal(); }
+        }
+    </script>
+</body>
+</html>
